@@ -1,0 +1,61 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply box-border;
+  }
+
+  body {
+    @apply m-0 bg-slate-50 font-sans text-slate-700 antialiased;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-3xl border border-slate-200 bg-white p-5 shadow-soft sm:p-6;
+  }
+
+  .section-title {
+    @apply mb-4 font-display text-lg font-bold text-slate-900;
+  }
+
+  .input-field {
+    @apply w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-teal-600;
+  }
+
+  .primary-btn {
+    @apply rounded-2xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-teal-300;
+  }
+
+  .secondary-btn {
+    @apply rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-900;
+  }
+
+  .danger-link {
+    @apply mt-2 text-left text-xs font-semibold text-red-600 transition hover:text-red-700;
+  }
+
+  .list-card {
+    @apply rounded-2xl border border-slate-200 bg-slate-50 p-4;
+  }
+
+  .auth-shell {
+    @apply flex min-h-screen items-center justify-center px-4 py-8;
+  }
+
+  .auth-card {
+    @apply w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-soft;
+  }
+
+  .auth-title {
+    @apply font-display text-3xl font-bold text-slate-900;
+  }
+
+  .auth-subtitle {
+    @apply mt-2 mb-6 text-sm text-slate-600;
+  }
+}
