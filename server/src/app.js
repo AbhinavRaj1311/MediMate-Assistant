@@ -12,6 +12,7 @@ const requestRoutes = require("./routes/requestRoutes");
 const doctorRoutes = require("./routes/doctorRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const cronRoutes = require("./routes/cronRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -39,6 +40,7 @@ app.use("/api/request", requestRoutes);
 app.use("/api/doctor", doctorRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/cron", cronRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -71,64 +71,65 @@ const isMedicationDueNow = (medication, now) => {
   return true;
 };
 
-const startMedicationScheduler = () => {
-  cron.schedule("* * * * *", async () => {
-    try {
-      const now = new Date();
-      const minuteStart = new Date(now);
-      minuteStart.setSeconds(0, 0);
-      const minuteEnd = new Date(minuteStart.getTime() + 60 * 1000);
+const checkAndSendMedicationReminders = async () => {
+  try {
+    const now = new Date();
+    const minuteStart = new Date(now);
+    minuteStart.setSeconds(0, 0);
+    const minuteEnd = new Date(minuteStart.getTime() + 60 * 1000);
 
-      const allMedications = await Medication.find({ isActive: true }).populate("user", "name email");
-      const dueMedications = allMedications.filter((medication) => isMedicationDueNow(medication, now));
+    const allMedications = await Medication.find({ isActive: true }).populate("user", "name email");
+    const dueMedications = allMedications.filter((medication) => isMedicationDueNow(medication, now));
 
-      if (dueMedications.length === 0) {
-        return;
-      }
-
-      const nowTime = getTimeString(now);
-
-      for (const medication of dueMedications) {
-        const existingAlert = await MedicationAlert.findOne({
-          medication: medication._id,
-          alertTime: nowTime,
-          triggeredAt: { $gte: minuteStart, $lt: minuteEnd },
-        });
-
-        if (existingAlert) {
-          continue;
-        }
-
-        const message = `[Reminder] ${medication.user.name} (${medication.user.email}) should take ${medication.medicineName} (${medication.dosage}) now.`;
-        console.log(message);
-
-        await MedicationAlert.create({
-          user: medication.user._id,
-          medication: medication._id,
-          alertTime: nowTime,
-          message,
-          triggeredAt: now,
-        });
-
-        await createNotification({
-          user: medication.user._id,
-          type: "medication",
-          title: "Medication Reminder",
-          message: `Time to take ${medication.medicineName} (${medication.dosage}).`,
-          metadata: {
-            medicationId: medication._id,
-            alertTime: nowTime,
-          },
-        });
-
-        medication.lastReminderAt = now;
-        await medication.save();
-      }
-    } catch (error) {
-      console.error(`Medication scheduler error: ${error.message}`);
+    if (dueMedications.length === 0) {
+      return;
     }
-  });
 
+    const nowTime = getTimeString(now);
+
+    for (const medication of dueMedications) {
+      const existingAlert = await MedicationAlert.findOne({
+        medication: medication._id,
+        alertTime: nowTime,
+        triggeredAt: { $gte: minuteStart, $lt: minuteEnd },
+      });
+
+      if (existingAlert) {
+        continue;
+      }
+
+      const message = `[Reminder] ${medication.user.name} (${medication.user.email}) should take ${medication.medicineName} (${medication.dosage}) now.`;
+      console.log(message);
+
+      await MedicationAlert.create({
+        user: medication.user._id,
+        medication: medication._id,
+        alertTime: nowTime,
+        message,
+        triggeredAt: now,
+      });
+
+      await createNotification({
+        user: medication.user._id,
+        type: "medication",
+        title: "Medication Reminder",
+        message: `Time to take ${medication.medicineName} (${medication.dosage}).`,
+        metadata: {
+          medicationId: medication._id,
+          alertTime: nowTime,
+        },
+      });
+
+      medication.lastReminderAt = now;
+      await medication.save();
+    }
+  } catch (error) {
+    console.error(`Medication scheduler error: ${error.message}`);
+  }
+};
+
+const startMedicationScheduler = () => {
+  cron.schedule("* * * * *", checkAndSendMedicationReminders);
   console.log("Medication reminder scheduler started.");
 };
 
@@ -136,4 +137,5 @@ module.exports = {
   addFrequency,
   buildInitialReminderDate,
   startMedicationScheduler,
+  checkAndSendMedicationReminders,
 };
